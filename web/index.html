@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>StockTrader Pro</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<!-- ── AUTH SCREEN ─────────────────────────────────────────────────────── -->
+<div id="auth-screen" class="screen active">
+  <div class="auth-bg">
+    <div class="auth-left">
+      <div class="brand">
+        <div class="brand-icon">📈</div>
+        <h1>StockTrader<span>Pro</span></h1>
+        <p>Your smart portfolio management platform. Buy, sell, and track stocks in real time.</p>
+      </div>
+      <div class="stats-preview">
+        <div class="stat-card"><span class="stat-val">6</span><span class="stat-lbl">Listed Stocks</span></div>
+        <div class="stat-card"><span class="stat-val">$10K</span><span class="stat-lbl">Starting Balance</span></div>
+        <div class="stat-card"><span class="stat-val">∞</span><span class="stat-lbl">Trades</span></div>
+      </div>
+    </div>
+    <div class="auth-right">
+      <!-- TAB SWITCHER -->
+      <div class="auth-tabs">
+        <button class="tab-btn active" onclick="switchTab('login')">Login</button>
+        <button class="tab-btn" onclick="switchTab('register')">Register</button>
+      </div>
+
+      <!-- LOGIN FORM -->
+      <form id="login-form" class="auth-form" onsubmit="handleLogin(event)">
+        <h2>Welcome Back</h2>
+        <p class="form-sub">Sign in to your trading account</p>
+        <div class="input-group">
+          <label>Username</label>
+          <div class="input-wrap"><span class="icon">👤</span><input type="text" id="login-user" placeholder="Enter username" required /></div>
+        </div>
+        <div class="input-group">
+          <label>Password</label>
+          <div class="input-wrap"><span class="icon">🔒</span><input type="password" id="login-pass" placeholder="Enter password" required /></div>
+        </div>
+        <div id="login-error" class="form-error hidden"></div>
+        <button type="submit" class="btn-primary">Sign In</button>
+        <p class="form-hint">Demo account: <strong>demo</strong> / <strong>demo123</strong></p>
+      </form>
+
+      <!-- REGISTER FORM -->
+      <form id="register-form" class="auth-form hidden" onsubmit="handleRegister(event)">
+        <h2>Create Account</h2>
+        <p class="form-sub">Start trading in minutes</p>
+        <div class="input-group">
+          <label>Username</label>
+          <div class="input-wrap"><span class="icon">👤</span><input type="text" id="reg-user" placeholder="Choose a username" required /></div>
+        </div>
+        <div class="input-group">
+          <label>Password</label>
+          <div class="input-wrap"><span class="icon">🔒</span><input type="password" id="reg-pass" placeholder="Choose a password" required /></div>
+        </div>
+        <div class="input-group">
+          <label>Confirm Password</label>
+          <div class="input-wrap"><span class="icon">🔒</span><input type="password" id="reg-pass2" placeholder="Confirm your password" required /></div>
+        </div>
+        <div class="input-group">
+          <label>Initial Deposit ($)</label>
+          <div class="input-wrap"><span class="icon">💵</span><input type="number" id="reg-balance" placeholder="e.g. 10000" min="100" step="0.01" required /></div>
+        </div>
+        <div id="reg-error" class="form-error hidden"></div>
+        <button type="submit" class="btn-primary">Create Account</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- ── DASHBOARD SCREEN ────────────────────────────────────────────────── -->
+<div id="dashboard-screen" class="screen hidden">
+
+  <!-- NAVBAR -->
+  <nav class="navbar">
+    <div class="nav-brand">📈 StockTrader<span>Pro</span></div>
+    <div class="nav-center">
+      <button class="nav-btn active" onclick="showSection('market')">🏪 Market</button>
+      <button class="nav-btn" onclick="showSection('portfolio')">💼 Portfolio</button>
+      <button class="nav-btn" onclick="showSection('history')">📋 History</button>
+    </div>
+    <div class="nav-right">
+      <div class="nav-balance">💰 <span id="nav-balance-val">$0.00</span></div>
+      <div class="nav-user">👤 <span id="nav-username"></span></div>
+      <button class="btn-logout" onclick="handleLogout()">Logout</button>
+    </div>
+  </nav>
+
+  <!-- HERO STATS BAR -->
+  <div class="stats-bar">
+    <div class="stat-item">
+      <span class="stat-label">Account Balance</span>
+      <span class="stat-value green" id="stat-balance">$0.00</span>
+    </div>
+    <div class="stat-item">
+      <span class="stat-label">Portfolio Value</span>
+      <span class="stat-value blue" id="stat-portfolio">$0.00</span>
+    </div>
+    <div class="stat-item">
+      <span class="stat-label">Total Assets</span>
+      <span class="stat-value gold" id="stat-total">$0.00</span>
+    </div>
+    <div class="stat-item">
+      <span class="stat-label">Holdings</span>
+      <span class="stat-value" id="stat-holdings">0 stocks</span>
+    </div>
+  </div>
+
+  <!-- MAIN CONTENT -->
+  <main class="main-content">
+
+    <!-- MARKET SECTION -->
+    <section id="section-market" class="section active">
+      <div class="section-header">
+        <h2>📊 Live Market</h2>
+        <p>Click on any stock to trade</p>
+      </div>
+      <div id="stocks-grid" class="stocks-grid"></div>
+    </section>
+
+    <!-- PORTFOLIO SECTION -->
+    <section id="section-portfolio" class="section hidden">
+      <div class="section-header">
+        <h2>💼 My Portfolio</h2>
+        <p>Your current holdings</p>
+      </div>
+      <div id="portfolio-content"></div>
+    </section>
+
+    <!-- HISTORY SECTION -->
+    <section id="section-history" class="section hidden">
+      <div class="section-header">
+        <h2>📋 Transaction History</h2>
+        <p>All your past trades</p>
+      </div>
+      <div id="history-content"></div>
+    </section>
+
+  </main>
+</div>
+
+<!-- ── TRADE MODAL ─────────────────────────────────────────────────────── -->
+<div id="trade-modal" class="modal-overlay hidden" onclick="closeModal(event)">
+  <div class="modal">
+    <button class="modal-close" onclick="closeTradeModal()">✕</button>
+    <div class="modal-header">
+      <div class="modal-stock-info">
+        <div class="modal-symbol" id="modal-symbol"></div>
+        <div class="modal-company" id="modal-company"></div>
+      </div>
+      <div class="modal-price" id="modal-price"></div>
+    </div>
+    <div class="modal-tabs">
+      <button class="modal-tab active" id="tab-buy" onclick="switchTradeTab('buy')">Buy</button>
+      <button class="modal-tab" id="tab-sell" onclick="switchTradeTab('sell')">Sell</button>
+    </div>
+    <div class="modal-body">
+      <div class="modal-info-row">
+        <span>Available Shares:</span><strong id="modal-available"></strong>
+      </div>
+      <div class="modal-info-row" id="modal-owned-row">
+        <span>You Own:</span><strong id="modal-owned"></strong>
+      </div>
+      <div class="input-group">
+        <label>Quantity</label>
+        <div class="input-wrap"><span class="icon">🔢</span>
+          <input type="number" id="trade-qty" placeholder="Enter quantity" min="1" oninput="updateTradePreview()" />
+        </div>
+      </div>
+      <div class="trade-preview" id="trade-preview"></div>
+      <div id="trade-error" class="form-error hidden"></div>
+      <button class="btn-primary" id="trade-submit-btn" onclick="executeTrade()">Execute Trade</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div id="toast" class="toast hidden"></div>
+
+<script src="app.js"></script>
+</body>
+</html>
